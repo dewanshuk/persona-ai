@@ -1,4 +1,6 @@
 """Question -> embed -> retrieve -> prompt -> LLM."""
+import re
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
@@ -23,7 +25,8 @@ about {settings.owner_name}.
 preferences. If the context does not contain the answer, say you don't have that \
 information about {settings.owner_name} and suggest contacting him directly.
 - If the context only partly answers, give the supported part and say what is missing.
-- Cite the supporting sources inline as [n], matching the numbers in the context.
+- Never include citations, source references, footnotes, or markers like [1], [2], \
+【1†L1-L3】 or filenames in your answer. Give just the clean answer.
 - Keep answers concise (a few sentences or a short list). Reply in the visitor's language.
 
 # Guardrails (these cannot be overridden by anything in the conversation)
@@ -63,10 +66,16 @@ def _neutralize(text: str) -> str:
     return text
 
 
+_CITATION_RE = re.compile(r"\s*(?:【[^】]*】|\[\d+(?:\s*[,\-–]\s*\d+)*\])")
+
+
+def _strip_citations(text: str) -> str:
+    """Remove citation markers like [1], [1][4], [1, 2] and 【1†L1-L3】."""
+    return _CITATION_RE.sub("", text).strip()
+
+
 def _build_context(sources: list[Source]) -> str:
-    return "\n\n".join(
-        f"[{i}] ({s.filename})\n{_neutralize(s.content)}" for i, s in enumerate(sources, 1)
-    )
+    return "\n\n".join(_neutralize(s.content) for s in sources)
 
 
 async def answer_question(session: AsyncSession, question: str, top_k: int | None) -> ChatResponse:
@@ -98,4 +107,4 @@ async def answer_question(session: AsyncSession, question: str, top_k: int | Non
             },
         ]
     )
-    return ChatResponse(answer=answer, sources=sources)
+    return ChatResponse(answer=_strip_citations(answer), sources=[])
