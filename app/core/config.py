@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     owner_name: str = "Divyanshu"  # whom the assistant represents (used in the system prompt)
 
     # --- CORS --- explicit origins only; "*" is rejected in production (see main.py)
-    cors_origins: list[str] = ["http://localhost:3000", "http://localhost:5173"]
+    cors_origins: list[str] = ["https://persona-ai-jets.onrender.com"]
     cors_allow_credentials: bool = False
     cors_allow_methods: list[str] = ["GET", "POST", "DELETE", "OPTIONS"]
     cors_allow_headers: list[str] = ["Content-Type", "Authorization", "Accept"]
