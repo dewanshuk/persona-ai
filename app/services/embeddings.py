@@ -1,25 +1,21 @@
-"""Local embeddings via sentence-transformers (free, no API). CPU work runs in a thread."""
+"""Local embeddings via fastembed (ONNX, no torch, low memory). CPU work runs in a thread."""
 import asyncio
 from functools import lru_cache
 
-from sentence_transformers import SentenceTransformer
+from fastembed import TextEmbedding
 
 from app.core.config import settings
 
 
 @lru_cache
-def _model() -> SentenceTransformer:
-    return SentenceTransformer(settings.embedding_model)
+def _model() -> TextEmbedding:
+    return TextEmbedding(model_name=settings.embedding_model, threads=1)
 
 
 def _encode(texts: list[str]) -> list[list[float]]:
-    vectors = _model().encode(
-        texts,
-        batch_size=settings.embedding_batch_size,
-        normalize_embeddings=True,
-        show_progress_bar=False,
-    )
-    return vectors.tolist()
+    # bge models are already L2-normalized by fastembed.
+    vectors = _model().embed(texts, batch_size=settings.embedding_batch_size)
+    return [v.tolist() for v in vectors]
 
 
 async def warmup() -> None:
