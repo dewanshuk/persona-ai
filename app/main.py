@@ -53,6 +53,16 @@ app.add_middleware(
 )
 app.include_router(api_router, prefix=settings.api_v1_prefix)
 
+@app.get("/")
+def home():
+    return {
+        "message": "FastAPI backend deployed successfully!"
+    }
+
+@app.get("/health")
+def health():
+    return {"status": "healthy"}
+
 
 @app.exception_handler(AppError)
 async def app_error_handler(_: Request, exc: AppError):
