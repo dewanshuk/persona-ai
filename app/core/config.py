@@ -16,7 +16,14 @@ class Settings(BaseSettings):
     debug: bool = False
     api_v1_prefix: str = "/api/v1"
     log_level: str = "INFO"
-    cors_origins: list[str] = ["*"]
+    owner_name: str = "Divyanshu"  # whom the assistant represents (used in the system prompt)
+
+    # --- CORS --- explicit origins only; "*" is rejected in production (see main.py)
+    cors_origins: list[str] = ["http://localhost:3000", "http://localhost:5173"]
+    cors_allow_credentials: bool = False
+    cors_allow_methods: list[str] = ["GET", "POST", "DELETE", "OPTIONS"]
+    cors_allow_headers: list[str] = ["Content-Type", "Authorization", "Accept"]
+    cors_max_age: int = 600
 
     # --- Database (Postgres + pgvector) ---
     # Local: postgresql+asyncpg://postgres:postgres@localhost:5432/assistant
@@ -50,7 +57,7 @@ class Settings(BaseSettings):
     # Ollama: http://localhost:11434/v1
     llm_base_url: str = "https://api.groq.com/openai/v1"
     llm_api_key: str = ""
-    llm_model: str = "llama-3.3-70b-versatile"
+    llm_model: str = "openai/gpt-oss-120b"
     llm_temperature: float = 0.2
     llm_max_tokens: int = 1024
     llm_timeout_seconds: float = 60.0
